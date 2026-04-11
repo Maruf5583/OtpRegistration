@@ -1,0 +1,16 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div style="text-align: center; background: white; padding: 40px; border-radius: 20px; max-width: 600px;">
+    <i class="fas fa-check-circle" style="font-size: 64px; color: #10b981;"></i>
+    <h1 style="color: #333; margin-top: 20px;">Welcome @ViewBag.UserName!</h1>
+    <p style="color: #666; margin-top: 10px;">You have successfully logged in.</p>
+    
+    <form asp-controller="Auth" asp-action="Logout" method="post" style="margin-top: 30px;">
+        @Html.AntiForgeryToken()
+        <button type="submit" style="background: #ef4444; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 16px;">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </form>
+</div>
