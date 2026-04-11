@@ -29,7 +29,7 @@ public class OtpService : IOtpService
     public async Task<string> GenerateAndSaveOtpAsync(
         string phoneNumber, OtpPurpose purpose, int? userId = null)
     {
-        // পুরনো OTP গুলো নিষ্ক্রিয় করুন
+        
         var existingOtps = await _db.OtpRecords
             .Where(o => o.PhoneNumber == phoneNumber && o.Purpose == purpose && !o.IsUsed)
             .ToListAsync();
@@ -37,17 +37,17 @@ public class OtpService : IOtpService
         foreach (var otp in existingOtps)
             otp.IsUsed = true;
 
-        // 🔥 সিম্পল র‍্যান্ডম OTP জেনারেট
+   
         Random rand = new Random();
-        string otpCode = rand.Next(100000, 999999).ToString(); // 6 ডিজিটের OTP
+        string otpCode = rand.Next(100000, 999999).ToString(); 
 
         _logger.LogInformation($"📱 OTP for {phoneNumber}: {otpCode}");
 
-        // OTP সংরক্ষণ (সিম্পল স্ট্রিং হিসেবেও রাখতে পারেন)
+   
         var otpRecord = new OtpRecord
         {
             PhoneNumber = phoneNumber,
-            OtpHash = otpCode, // 🔥 সরাসরি OTP স্টোর করুন (হ্যাশ ছাড়া)
+            OtpHash = otpCode, 
             Purpose = purpose,
             ExpiresAt = DateTime.UtcNow.AddMinutes(_settings.ExpiryMinutes),
             UserId = userId,
@@ -58,7 +58,7 @@ public class OtpService : IOtpService
         _db.OtpRecords.Add(otpRecord);
         await _db.SaveChangesAsync();
 
-        // SMS পাঠান
+      
         string message = $"Your OTP is: {otpCode}. Valid for {_settings.ExpiryMinutes} minutes.";
         await _smsService.SendSmsAsync(phoneNumber, message);
 
@@ -67,10 +67,10 @@ public class OtpService : IOtpService
 
     public async Task<bool> VerifyOtpAsync(string phoneNumber, string otpCode, OtpPurpose purpose)
     {
-        // 🔥 সরাসরি OTP ম্যাচ করুন
+  
         var record = await _db.OtpRecords
             .FirstOrDefaultAsync(o => o.PhoneNumber == phoneNumber
-                && o.OtpHash == otpCode  // সরাসরি তুলনা
+                && o.OtpHash == otpCode 
                 && o.Purpose == purpose
                 && !o.IsUsed
                 && o.ExpiresAt > DateTime.UtcNow);

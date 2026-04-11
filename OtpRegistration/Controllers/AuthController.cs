@@ -23,9 +23,7 @@ public class AuthController : Controller
         _smsService  = smsService;
     }
 
-    // ═══════════════════════════════════════════════════════════
-    //  REGISTER
-    // ═══════════════════════════════════════════════════════════
+
 
     [HttpGet]
     public IActionResult Register()
@@ -49,7 +47,7 @@ public class AuthController : Controller
             return View(model);
         }
 
-        // OTP generate করো এবং FakeSmsService দিয়ে Console এ দেখাও
+       
         var otp = await _otpService.GenerateAndSaveOtpAsync(
             model.PhoneNumber, OtpPurpose.Registration, userId);
 
@@ -64,9 +62,7 @@ public class AuthController : Controller
         return RedirectToAction(nameof(VerifyOtp));
     }
 
-    // ═══════════════════════════════════════════════════════════
-    //  LOGIN
-    // ═══════════════════════════════════════════════════════════
+
 
     [HttpGet]
     public IActionResult Login()
@@ -90,7 +86,7 @@ public class AuthController : Controller
             return View(model);
         }
 
-        // OTP generate করো এবং FakeSmsService দিয়ে Console এ দেখাও
+      
         var otp = await _otpService.GenerateAndSaveOtpAsync(
             model.PhoneNumber, OtpPurpose.Login, userId);
 
@@ -105,9 +101,6 @@ public class AuthController : Controller
         return RedirectToAction(nameof(VerifyOtp));
     }
 
-    // ═══════════════════════════════════════════════════════════
-    //  VERIFY OTP  (Registration + Login দুটোর জন্যই shared)
-    // ═══════════════════════════════════════════════════════════
 
     [HttpGet]
     public IActionResult VerifyOtp()
@@ -118,7 +111,7 @@ public class AuthController : Controller
         if (string.IsNullOrEmpty(phone))
             return RedirectToAction(nameof(Login));
 
-        // Redirect এর পরেও TempData জীবিত রাখো
+      
         TempData.Keep("Phone");
         TempData.Keep("Purpose");
 
@@ -156,19 +149,17 @@ public class AuthController : Controller
             return View(model);
         }
 
-        // Registration হলে verified mark করো
+       
         if (purpose == OtpPurpose.Registration)
             await _userService.MarkVerifiedAsync(user.Id);
 
-        // Cookie দিয়ে sign in করো
+     
         await SignInUserAsync(user);
 
         return RedirectToAction("Dashboard", "Home");
     }
 
-    // ═══════════════════════════════════════════════════════════
-    //  RESEND OTP
-    // ═══════════════════════════════════════════════════════════
+   
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> ResendOtp(string phoneNumber, string purpose)
@@ -193,9 +184,7 @@ public class AuthController : Controller
         return RedirectToAction(nameof(VerifyOtp));
     }
 
-    // ═══════════════════════════════════════════════════════════
-    //  LOGOUT
-    // ═══════════════════════════════════════════════════════════
+   
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
@@ -204,9 +193,7 @@ public class AuthController : Controller
         return RedirectToAction(nameof(Login));
     }
 
-    // ═══════════════════════════════════════════════════════════
-    //  PRIVATE HELPER
-    // ═══════════════════════════════════════════════════════════
+   
 
     private async Task SignInUserAsync(Models.Entities.User user)
     {
